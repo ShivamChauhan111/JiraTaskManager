@@ -76,7 +76,7 @@ export function handleApiError(error: unknown, fallbackMessage: string) {
     return NextResponse.json(
       {
         error:
-          "Database connection or configuration error. Check DATABASE_URL in .env and ensure Prisma migrations are applied.",
+          "Database connection or configuration error. Check DATABASE_URL in .env / hosting environment variables and run `npx prisma db push`.",
       },
       { status: 503 }
     );

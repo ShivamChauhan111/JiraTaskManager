@@ -1,30 +1,15 @@
-import path from "node:path";
 import { PrismaClient } from "@/generated/prisma";
 
 const globalForPrisma = globalThis as unknown as {
-  prismaSqliteClient: PrismaClient | undefined;
-  prismaSqliteUrl: string | undefined;
+  prismaPostgresClient: PrismaClient | undefined;
 };
 
-function resolveSqliteUrl(): string | undefined {
-  const envUrl = process.env.DATABASE_URL;
-  if (envUrl && envUrl.startsWith("file:")) {
-    return undefined; // Let Prisma resolve file:./dev.db from prisma/schema.prisma
-  }
-  return `file:${path.join(process.cwd(), "prisma", "dev.db")}`;
-}
-
-const overrideUrl = resolveSqliteUrl();
-const cacheKey = overrideUrl ?? process.env.DATABASE_URL ?? "default";
-
-const cached = globalForPrisma.prismaSqliteClient;
-const isSameClientClass = cached instanceof PrismaClient;
+const cached = globalForPrisma.prismaPostgresClient;
 
 export const prisma =
-  cached && isSameClientClass && globalForPrisma.prismaSqliteUrl === cacheKey
+  cached instanceof PrismaClient
     ? cached
     : new PrismaClient({
-        ...(overrideUrl ? { datasources: { db: { url: overrideUrl } } } : {}),
         log:
           process.env.NODE_ENV === "development"
             ? ["error", "warn"]
@@ -32,6 +17,5 @@ export const prisma =
       });
 
 if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prismaSqliteClient = prisma;
-  globalForPrisma.prismaSqliteUrl = cacheKey;
+  globalForPrisma.prismaPostgresClient = prisma;
 }

@@ -88,6 +88,9 @@ Prisma.NullTypes = {
  * Enums
  */
 exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
+  ReadUncommitted: 'ReadUncommitted',
+  ReadCommitted: 'ReadCommitted',
+  RepeatableRead: 'RepeatableRead',
   Serializable: 'Serializable'
 });
 
@@ -124,6 +127,11 @@ exports.Prisma.TaskScalarFieldEnum = {
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
+};
+
+exports.Prisma.QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
 };
 
 exports.Prisma.NullsOrder = {
@@ -178,6 +186,10 @@ const config = {
         "fromEnvVar": null,
         "value": "windows",
         "native": true
+      },
+      {
+        "fromEnvVar": null,
+        "value": "rhel-openssl-3.0.x"
       }
     ],
     "previewFeatures": [],
@@ -185,7 +197,7 @@ const config = {
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
-    "rootEnvPath": "../../../.env",
+    "rootEnvPath": null,
     "schemaEnvPath": "../../../.env"
   },
   "relativePath": "../../../prisma",
@@ -194,7 +206,7 @@ const config = {
   "datasourceNames": [
     "db"
   ],
-  "activeProvider": "sqlite",
+  "activeProvider": "postgresql",
   "postinstall": false,
   "inlineDatasources": {
     "db": {
@@ -204,8 +216,8 @@ const config = {
       }
     }
   },
-  "inlineSchema": "generator client {\n  provider = \"prisma-client-js\"\n  output   = \"../src/generated/prisma\"\n}\n\ndatasource db {\n  provider = \"sqlite\"\n  url      = env(\"DATABASE_URL\")\n}\n\nenum TaskStatus {\n  BACKLOG\n  TODO\n  IN_PROGRESS\n  IN_REVIEW\n  DONE\n}\n\nenum TaskPriority {\n  LOW\n  MEDIUM\n  HIGH\n  URGENT\n}\n\nenum TaskType {\n  TASK\n  BUG\n  STORY\n}\n\nmodel User {\n  id           String    @id @default(cuid())\n  name         String\n  email        String    @unique\n  passwordHash String\n  createdAt    DateTime  @default(now())\n  projects     Project[]\n}\n\nmodel Project {\n  id          String   @id @default(cuid())\n  name        String\n  key         String   @unique\n  description String?\n  createdAt   DateTime @default(now())\n  userId      String?\n  user        User?    @relation(fields: [userId], references: [id], onDelete: Cascade)\n  tasks       Task[]\n\n  @@index([userId])\n}\n\nmodel Task {\n  id           String       @id @default(cuid())\n  issueKey     String       @unique\n  title        String\n  description  String?\n  status       TaskStatus   @default(BACKLOG)\n  priority     TaskPriority @default(MEDIUM)\n  type         TaskType     @default(TASK)\n  assigneeName String?\n  position     Int          @default(0)\n  projectId    String\n  project      Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)\n\n  @@index([projectId, status, position])\n}\n",
-  "inlineSchemaHash": "0b85d048f7e8cee56efe09504c84f47c7e07b2e258d540b40a7cdc158756fa46",
+  "inlineSchema": "generator client {\n  provider      = \"prisma-client-js\"\n  output        = \"../src/generated/prisma\"\n  binaryTargets = [\"native\", \"rhel-openssl-3.0.x\"]\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nenum TaskStatus {\n  BACKLOG\n  TODO\n  IN_PROGRESS\n  IN_REVIEW\n  DONE\n}\n\nenum TaskPriority {\n  LOW\n  MEDIUM\n  HIGH\n  URGENT\n}\n\nenum TaskType {\n  TASK\n  BUG\n  STORY\n}\n\nmodel User {\n  id           String    @id @default(cuid())\n  name         String\n  email        String    @unique\n  passwordHash String\n  createdAt    DateTime  @default(now())\n  projects     Project[]\n}\n\nmodel Project {\n  id          String   @id @default(cuid())\n  name        String\n  key         String   @unique\n  description String?\n  createdAt   DateTime @default(now())\n  userId      String?\n  user        User?    @relation(fields: [userId], references: [id], onDelete: Cascade)\n  tasks       Task[]\n\n  @@index([userId])\n}\n\nmodel Task {\n  id           String       @id @default(cuid())\n  issueKey     String       @unique\n  title        String\n  description  String?\n  status       TaskStatus   @default(BACKLOG)\n  priority     TaskPriority @default(MEDIUM)\n  type         TaskType     @default(TASK)\n  assigneeName String?\n  position     Int          @default(0)\n  projectId    String\n  project      Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)\n\n  @@index([projectId, status, position])\n}\n",
+  "inlineSchemaHash": "070977be17478c32a91ad2599124b44a39bea35ec5b3b1834da257341235737c",
   "copyEngine": true
 }
 
@@ -246,6 +258,10 @@ Object.assign(exports, Prisma)
 // file annotations for bundling tools to include these files
 path.join(__dirname, "query_engine-windows.dll.node");
 path.join(process.cwd(), "src/generated/prisma/query_engine-windows.dll.node")
+
+// file annotations for bundling tools to include these files
+path.join(__dirname, "libquery_engine-rhel-openssl-3.0.x.so.node");
+path.join(process.cwd(), "src/generated/prisma/libquery_engine-rhel-openssl-3.0.x.so.node")
 // file annotations for bundling tools to include these files
 path.join(__dirname, "schema.prisma");
 path.join(process.cwd(), "src/generated/prisma/schema.prisma")

@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { HttpError } from "@/lib/api";
 import {
   AUTH_COOKIE_NAME,
@@ -29,18 +29,22 @@ export async function verifyPassword(
   return bcrypt.compare(password, passwordHash);
 }
 
-function shouldUseSecureCookie(): boolean {
+async function shouldUseSecureCookie(): Promise<boolean> {
   if (process.env.COOKIE_SECURE === "true") return true;
   if (process.env.COOKIE_SECURE === "false") return false;
-  return Boolean(process.env.VERCEL);
+  if (process.env.VERCEL) return true;
+  const headerStore = await headers();
+  const proto = headerStore.get("x-forwarded-proto");
+  return proto?.split(",")[0]?.trim() === "https";
 }
 
 export async function setAuthCookie(token: string): Promise<void> {
   const cookieStore = await cookies();
+  const secure = await shouldUseSecureCookie();
   cookieStore.set(AUTH_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: shouldUseSecureCookie(),
+    secure,
     path: "/",
     maxAge: TOKEN_MAX_AGE_SECONDS,
   });
@@ -48,10 +52,11 @@ export async function setAuthCookie(token: string): Promise<void> {
 
 export async function clearAuthCookie(): Promise<void> {
   const cookieStore = await cookies();
+  const secure = await shouldUseSecureCookie();
   cookieStore.set(AUTH_COOKIE_NAME, "", {
     httpOnly: true,
     sameSite: "lax",
-    secure: shouldUseSecureCookie(),
+    secure,
     path: "/",
     maxAge: 0,
     expires: new Date(0),

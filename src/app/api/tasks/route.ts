@@ -36,10 +36,10 @@ export async function GET(request: Request) {
       ...(search
         ? {
             OR: [
-              { title: { contains: search } },
-              { description: { contains: search } },
-              { issueKey: { contains: search } },
-              { assigneeName: { contains: search } },
+              { title: { contains: search, mode: "insensitive" } },
+              { description: { contains: search, mode: "insensitive" } },
+              { issueKey: { contains: search, mode: "insensitive" } },
+              { assigneeName: { contains: search, mode: "insensitive" } },
             ],
           }
         : {}),
