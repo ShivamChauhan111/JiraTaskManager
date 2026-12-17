@@ -1,4 +1,5 @@
-import { Prisma } from "@prisma/client";
+import { Prisma } from "@/generated/prisma";
+import { unstable_rethrow } from "next/navigation";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 
@@ -33,6 +34,8 @@ export function formatZodError(error: ZodError) {
 }
 
 export function handleApiError(error: unknown, fallbackMessage: string) {
+  unstable_rethrow(error);
+
   if (error instanceof HttpError) {
     return NextResponse.json(
       { error: error.message },
@@ -65,8 +68,26 @@ export function handleApiError(error: unknown, fallbackMessage: string) {
     }
   }
 
+  if (
+    error instanceof Prisma.PrismaClientInitializationError ||
+    error instanceof Prisma.PrismaClientValidationError
+  ) {
+    console.error(fallbackMessage, error);
+    return NextResponse.json(
+      {
+        error:
+          "Database connection or configuration error. Check DATABASE_URL in .env and ensure Prisma migrations are applied.",
+      },
+      { status: 503 }
+    );
+  }
+
   console.error(fallbackMessage, error);
-  return NextResponse.json({ error: fallbackMessage }, { status: 500 });
+  const message =
+    process.env.NODE_ENV !== "production" && error instanceof Error
+      ? `${fallbackMessage}: ${error.message}`
+      : fallbackMessage;
+  return NextResponse.json({ error: message }, { status: 500 });
 }
 
 export function emptyToUndefined(value: string | null): string | undefined {

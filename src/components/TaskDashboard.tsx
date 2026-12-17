@@ -17,7 +17,7 @@ import {
   CreateTaskModal,
   TaskDetailModal,
 } from "@/components/Modals";
-import Sidebar from "@/components/Sidebar";
+import Sidebar, { type SidebarUser } from "@/components/Sidebar";
 import {
   BOARD_COLUMNS,
   type ProjectItem,
@@ -81,8 +81,10 @@ function applyOptimisticMove(
 
 export default function TaskDashboard({
   initialProjects,
+  currentUser,
 }: {
   initialProjects: ProjectItem[];
+  currentUser: SidebarUser;
 }) {
   const [projects, setProjects] = useState<ProjectItem[]>(initialProjects);
   const [activeProjectId, setActiveProjectId] = useState<string>(
@@ -313,25 +315,26 @@ export default function TaskDashboard({
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
+    <div className="flex h-dvh overflow-hidden bg-slate-50 text-slate-900">
       <Sidebar
         projects={projects}
         activeProjectId={activeProject?.id ?? ""}
+        currentUser={currentUser}
         onSelectProject={setActiveProjectId}
         onOpenNewProject={() => setIsNewProjectOpen(true)}
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
-          <div className="flex flex-col gap-4 px-5 py-4 lg:px-8">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-3">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="z-20 shrink-0 border-b border-slate-200 bg-white">
+          <div className="flex flex-col gap-3 px-4 py-3 sm:px-5 sm:py-4 lg:px-8">
+            <div className="flex items-center justify-between gap-2.5">
+              <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
                 <button
                   type="button"
                   onClick={() => setMobileSidebarOpen(true)}
-                  className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+                  className="shrink-0 rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 lg:hidden cursor-pointer"
                   aria-label="Open projects sidebar"
                 >
                   <Menu className="h-4 w-4" />
@@ -339,22 +342,22 @@ export default function TaskDashboard({
 
                 {activeProject ? (
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2.5">
-                      <span className="rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 font-mono text-xs font-bold text-blue-700">
+                    <div className="flex items-center gap-2">
+                      <span className="shrink-0 rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 font-mono text-[11px] font-bold text-blue-700 sm:text-xs">
                         {activeProject.key}
                       </span>
-                      <h1 className="truncate text-xl font-semibold tracking-tight text-slate-900">
+                      <h1 className="truncate text-base font-semibold tracking-tight text-slate-900 sm:text-xl">
                         {activeProject.name}
                       </h1>
                     </div>
                     {activeProject.description && (
-                      <p className="mt-0.5 truncate text-xs text-slate-500">
+                      <p className="mt-0.5 hidden truncate text-xs text-slate-500 sm:block">
                         {activeProject.description}
                       </p>
                     )}
                   </div>
                 ) : (
-                  <h1 className="text-xl font-semibold text-slate-900">
+                  <h1 className="truncate text-base font-semibold text-slate-900 sm:text-xl">
                     No Project Selected
                   </h1>
                 )}
@@ -364,33 +367,33 @@ export default function TaskDashboard({
                 type="button"
                 disabled={!activeProject}
                 onClick={() => setCreateTaskStatus("TODO")}
-                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-blue-700 disabled:opacity-50 sm:gap-2 sm:px-4 sm:py-2 sm:text-sm cursor-pointer whitespace-nowrap"
               >
                 <Plus className="h-4 w-4" />
-                Create Task
+                <span>Create Task</span>
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-1 flex-wrap items-center gap-2.5">
-                <div className="relative w-full max-w-xs">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search tasks, keys, or assignees..."
-                    className="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-9 pr-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"
-                  />
-                </div>
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="relative w-full sm:max-w-xs">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search tasks, keys, or assignees..."
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-9 pr-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"
+                />
+              </div>
 
+              <div className="flex items-center justify-between gap-2 sm:justify-end">
                 <select
                   value={priorityFilter}
                   onChange={(e) =>
                     setPriorityFilter(e.target.value as TaskPriority | "ALL")
                   }
                   aria-label="Filter by priority"
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 focus:border-blue-500 focus:outline-none cursor-pointer"
+                  className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-blue-500 focus:outline-none sm:px-3 sm:text-sm cursor-pointer"
                 >
                   <option value="ALL">All Priorities</option>
                   <option value="URGENT">Urgent</option>
@@ -398,43 +401,45 @@ export default function TaskDashboard({
                   <option value="MEDIUM">Medium</option>
                   <option value="LOW">Low</option>
                 </select>
-              </div>
 
-              <div
-                className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5"
-                role="group"
-                aria-label="View mode toggle"
-              >
-                <button
-                  type="button"
-                  onClick={() => setViewMode("board")}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                    viewMode === "board"
-                      ? "bg-white text-slate-900 shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
+                <div
+                  className="inline-flex shrink-0 rounded-lg border border-slate-200 bg-slate-100 p-0.5"
+                  role="group"
+                  aria-label="View mode toggle"
                 >
-                  <LayoutGrid className="h-3.5 w-3.5" />
-                  Board View
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode("list")}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                    viewMode === "list"
-                      ? "bg-white text-slate-900 shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  <List className="h-3.5 w-3.5" />
-                  List View
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode("board")}
+                    className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer sm:px-3 ${
+                      viewMode === "board"
+                        ? "bg-white text-slate-900 shadow-xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    <LayoutGrid className="h-3.5 w-3.5" />
+                    <span>Board</span>
+                    <span className="hidden sm:inline">View</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode("list")}
+                    className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer sm:px-3 ${
+                      viewMode === "list"
+                        ? "bg-white text-slate-900 shadow-xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    <List className="h-3.5 w-3.5" />
+                    <span>List</span>
+                    <span className="hidden sm:inline">View</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </header>
 
-        <main className="flex-1 p-5 lg:p-8">
+        <main className="flex-1 overflow-y-auto p-3.5 sm:p-5 lg:p-6">
           {errorMessage && (
             <div className="mb-4 flex items-center justify-between rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700">
               <span className="flex items-center gap-2">

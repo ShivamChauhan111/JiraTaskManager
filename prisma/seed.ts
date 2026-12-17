@@ -1,4 +1,9 @@
-import { PrismaClient, TaskPriority, TaskStatus, TaskType } from "@prisma/client";
+import {
+  PrismaClient,
+  TaskPriority,
+  TaskStatus,
+  TaskType,
+} from "../src/generated/prisma";
 
 const prisma = new PrismaClient();
 

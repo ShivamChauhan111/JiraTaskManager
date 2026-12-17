@@ -1,6 +1,7 @@
-import { Prisma } from "@prisma/client";
+import { Prisma } from "@/generated/prisma";
 import { NextResponse } from "next/server";
 import { handleApiError, HttpError, parseJsonBody } from "@/lib/api";
+import { requireCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { updateTaskSchema } from "@/lib/validations";
 
@@ -25,12 +26,14 @@ async function reindexColumnIds(
 
 export async function GET(_request: Request, context: RouteContext) {
   try {
+    const user = await requireCurrentUser();
     const { id } = await context.params;
+
     const task = await prisma.task.findUnique({
       where: { id },
       include: {
         project: {
-          select: { id: true, name: true, key: true },
+          select: { id: true, name: true, key: true, userId: true },
         },
       },
     });
@@ -38,8 +41,18 @@ export async function GET(_request: Request, context: RouteContext) {
     if (!task) {
       throw new HttpError(404, "Task not found");
     }
+    if (task.project.userId !== user.id) {
+      throw new HttpError(403, "Forbidden");
+    }
 
-    return NextResponse.json(task);
+    return NextResponse.json({
+      ...task,
+      project: {
+        id: task.project.id,
+        name: task.project.name,
+        key: task.project.key,
+      },
+    });
   } catch (error) {
     return handleApiError(error, "Failed to load task");
   }
@@ -47,6 +60,7 @@ export async function GET(_request: Request, context: RouteContext) {
 
 export async function PATCH(request: Request, context: RouteContext) {
   try {
+    const user = await requireCurrentUser();
     const { id } = await context.params;
     const rawBody = await parseJsonBody(request);
     const parsed = updateTaskSchema.safeParse(rawBody);
@@ -57,9 +71,15 @@ export async function PATCH(request: Request, context: RouteContext) {
     const input = parsed.data;
 
     const updatedTask = await prisma.$transaction(async (tx) => {
-      const existing = await tx.task.findUnique({ where: { id } });
+      const existing = await tx.task.findUnique({
+        where: { id },
+        include: { project: { select: { userId: true } } },
+      });
       if (!existing) {
         throw new HttpError(404, "Task not found");
+      }
+      if (existing.project.userId !== user.id) {
+        throw new HttpError(403, "Forbidden");
       }
 
       const nextStatus = input.status ?? existing.status;
@@ -132,12 +152,19 @@ export async function PATCH(request: Request, context: RouteContext) {
 
 export async function DELETE(_request: Request, context: RouteContext) {
   try {
+    const user = await requireCurrentUser();
     const { id } = await context.params;
 
     const deleted = await prisma.$transaction(async (tx) => {
-      const existing = await tx.task.findUnique({ where: { id } });
+      const existing = await tx.task.findUnique({
+        where: { id },
+        include: { project: { select: { userId: true } } },
+      });
       if (!existing) {
         throw new HttpError(404, "Task not found");
+      }
+      if (existing.project.userId !== user.id) {
+        throw new HttpError(403, "Forbidden");
       }
 
       await tx.task.delete({ where: { id: existing.id } });

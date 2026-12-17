@@ -73,7 +73,7 @@ export function CreateProjectModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="create-project-title"
-        className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-2xl"
+        className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6"
       >
         <div className="mb-4 flex items-center justify-between">
           <h2
@@ -248,7 +248,7 @@ export function CreateTaskModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="create-task-title"
-        className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 shadow-2xl"
+        className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6"
       >
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -308,7 +308,7 @@ export function CreateTaskModal({
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">
                 Type
@@ -539,9 +539,9 @@ export function TaskDetailModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="task-detail-key"
-        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl"
+        className="flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl"
       >
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 sm:px-6 sm:py-4">
           <div className="flex items-center gap-2.5">
             <span
               className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-semibold ${typeMeta.chipClass}`}
@@ -580,7 +580,7 @@ export function TaskDetailModal({
           </button>
         </div>
 
-        <div className="overflow-y-auto p-6">
+        <div className="overflow-y-auto p-4 sm:p-6">
           {error && (
             <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
               {error}
@@ -843,7 +843,7 @@ export function TaskDetailModal({
           </div>
         </div>
 
-        <div className="border-t border-slate-200 bg-slate-50 px-6 py-3.5">
+        <div className="border-t border-slate-200 bg-slate-50 px-4 py-3 sm:px-6 sm:py-3.5">
           {confirmingDelete ? (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5">
               <div className="flex items-center gap-2 text-xs font-medium text-rose-800">

@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import { Prisma } from "@/generated/prisma";
 import { NextResponse } from "next/server";
 import {
   emptyToUndefined,
@@ -6,11 +6,14 @@ import {
   HttpError,
   parseJsonBody,
 } from "@/lib/api";
+import { requireCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createTaskSchema, taskQuerySchema } from "@/lib/validations";
 
 export async function GET(request: Request) {
   try {
+    const user = await requireCurrentUser();
+
     const { searchParams } = new URL(request.url);
     const parsed = taskQuerySchema.safeParse({
       projectId: emptyToUndefined(searchParams.get("projectId")),
@@ -26,6 +29,7 @@ export async function GET(request: Request) {
     const { projectId, status, priority, search } = parsed.data;
 
     const where: Prisma.TaskWhereInput = {
+      project: { userId: user.id },
       ...(projectId ? { projectId } : {}),
       ...(status ? { status } : {}),
       ...(priority ? { priority } : {}),
@@ -54,6 +58,8 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const user = await requireCurrentUser();
+
     const rawBody = await parseJsonBody(request);
     const parsed = createTaskSchema.safeParse(rawBody);
     if (!parsed.success) {
@@ -84,6 +90,9 @@ export async function POST(request: Request) {
 
       if (!project) {
         throw new HttpError(404, "Project not found");
+      }
+      if (project.userId !== user.id) {
+        throw new HttpError(403, "Forbidden");
       }
 
       const prefix = `${project.key}-`;

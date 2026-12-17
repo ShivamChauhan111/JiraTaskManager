@@ -1,11 +1,24 @@
 "use client";
 
-import { FolderKanban, Layers, Plus, X } from "lucide-react";
-import type { ProjectItem } from "@/lib/task-meta";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { FolderKanban, Layers, LogOut, Plus, X } from "lucide-react";
+import {
+  getAvatarColor,
+  getInitials,
+  type ProjectItem,
+} from "@/lib/task-meta";
+
+export interface SidebarUser {
+  id: string;
+  name: string;
+  email: string;
+}
 
 interface SidebarProps {
   projects: ProjectItem[];
   activeProjectId: string;
+  currentUser: SidebarUser;
   onSelectProject: (projectId: string) => void;
   onOpenNewProject: () => void;
   mobileOpen: boolean;
@@ -15,11 +28,27 @@ interface SidebarProps {
 export default function Sidebar({
   projects,
   activeProjectId,
+  currentUser,
   onSelectProject,
   onOpenNewProject,
   mobileOpen,
   onCloseMobile,
 }: SidebarProps) {
+  const router = useRouter();
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  async function handleLogout() {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      router.push("/login");
+      router.refresh();
+    } finally {
+      setLoggingOut(false);
+    }
+  }
+
   return (
     <>
       {mobileOpen && (
@@ -30,11 +59,11 @@ export default function Sidebar({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-slate-800 bg-slate-950 text-slate-100 transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex h-dvh w-72 shrink-0 flex-col border-r border-slate-800 bg-slate-950 text-slate-100 transition-transform duration-200 sm:w-64 lg:static lg:h-full lg:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex h-16 items-center justify-between border-b border-slate-800/80 px-4">
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-800/80 px-4">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white shadow-sm">
               <Layers className="h-5 w-5" />
@@ -126,8 +155,38 @@ export default function Sidebar({
           </div>
         </div>
 
-        <div className="border-t border-slate-800/80 px-4 py-3 text-[11px] text-slate-500">
-          SQLite + Prisma Board
+        <div className="shrink-0 border-t border-slate-800/80 p-3">
+          <div className="flex items-center justify-between gap-2 rounded-lg bg-slate-900/80 px-2.5 py-2">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${getAvatarColor(
+                  currentUser.name
+                )}`}
+              >
+                {getInitials(currentUser.name)}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-semibold text-white">
+                  {currentUser.name}
+                </p>
+                <p className="truncate text-[11px] text-slate-400">
+                  {currentUser.email}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={loggingOut}
+              onClick={() => void handleLogout()}
+              title="Sign out"
+              aria-label="Logout"
+              className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white disabled:opacity-50 cursor-pointer"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Logout</span>
+            </button>
+          </div>
         </div>
       </aside>
     </>

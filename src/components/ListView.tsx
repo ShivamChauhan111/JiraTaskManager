@@ -102,7 +102,7 @@ export default function ListView({ tasks, onSelectTask }: ListViewProps) {
 
   if (tasks.length === 0) {
     return (
-      <div className="flex min-h-[320px] items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white p-8 text-sm text-slate-500">
+      <div className="flex min-h-[240px] items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
         No tasks match your current filters.
       </div>
     );
@@ -117,128 +117,235 @@ export default function ListView({ tasks, onSelectTask }: ListViewProps) {
     { key: "assignee", label: "Assignee" },
   ];
 
+  const MobileSortIcon = sortDirection === "asc" ? ArrowUp : ArrowDown;
+
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-      <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-          <thead className="bg-slate-50/90 text-xs font-semibold uppercase tracking-wider text-slate-500">
-            <tr>
-              {headers.map((header) => {
-                const isActive = sortColumn === header.key;
-                const SortIcon = !isActive
-                  ? ArrowUpDown
-                  : sortDirection === "asc"
-                    ? ArrowUp
-                    : ArrowDown;
+    <div className="space-y-3">
+      {/* Mobile card list */}
+      <div className="space-y-2.5 md:hidden">
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2">
+          <label className="flex items-center gap-2 text-xs font-medium text-slate-500">
+            <span>Sort by</span>
+            <select
+              value={sortColumn}
+              onChange={(e) => setSortColumn(e.target.value as SortColumn)}
+              className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-800 focus:border-blue-500 focus:outline-none"
+            >
+              {headers.map((header) => (
+                <option key={header.key} value={header.key}>
+                  {header.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <button
+            type="button"
+            onClick={() =>
+              setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"))
+            }
+            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 cursor-pointer"
+          >
+            <MobileSortIcon className="h-3.5 w-3.5 text-blue-600" />
+            {sortDirection === "asc" ? "Asc" : "Desc"}
+          </button>
+        </div>
+
+        {sortedTasks.map((task) => {
+          const typeMeta = TASK_TYPE_META[task.type];
+          const statusMeta = STATUS_META_MAP[task.status];
+          const priorityMeta = PRIORITY_META[task.priority];
+          const TypeIcon = typeMeta.icon;
+          const PriorityIcon = priorityMeta.icon;
+
+          return (
+            <button
+              key={task.id}
+              type="button"
+              onClick={() => onSelectTask(task)}
+              className="block w-full rounded-xl border border-slate-200 bg-white p-3.5 text-left shadow-xs transition active:bg-slate-50 cursor-pointer"
+            >
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${typeMeta.chipClass}`}
+                  >
+                    <TypeIcon className="h-3 w-3" />
+                    {typeMeta.label}
+                  </span>
+                  <span className="font-mono text-xs font-semibold text-slate-600">
+                    {task.issueKey}
+                  </span>
+                </div>
+
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${statusMeta.badgeClass}`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${statusMeta.accentClass}`}
+                  />
+                  {statusMeta.label}
+                </span>
+              </div>
+
+              <p className="text-sm font-medium text-slate-900">{task.title}</p>
+
+              <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+                <span
+                  className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${priorityMeta.badgeClass}`}
+                >
+                  <PriorityIcon className="h-3 w-3" />
+                  {priorityMeta.label}
+                </span>
+
+                {task.assigneeName ? (
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className={`flex h-5 w-5 items-center justify-center rounded-full text-[9px] font-bold text-white ${getAvatarColor(
+                        task.assigneeName
+                      )}`}
+                    >
+                      {getInitials(task.assigneeName)}
+                    </span>
+                    <span className="max-w-[120px] truncate text-xs font-medium text-slate-700">
+                      {task.assigneeName}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-1 text-xs text-slate-400">
+                    <User className="h-3.5 w-3.5" />
+                    Unassigned
+                  </div>
+                )}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Desktop/tablet sortable table */}
+      <div className="hidden overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs md:block">
+        <div className="overflow-x-auto">
+          <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
+            <thead className="bg-slate-50/90 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <tr>
+                {headers.map((header) => {
+                  const isActive = sortColumn === header.key;
+                  const SortIcon = !isActive
+                    ? ArrowUpDown
+                    : sortDirection === "asc"
+                      ? ArrowUp
+                      : ArrowDown;
+
+                  return (
+                    <th key={header.key} className="px-4 py-3">
+                      <button
+                        type="button"
+                        onClick={() => handleSort(header.key)}
+                        className={`inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider transition cursor-pointer ${
+                          isActive
+                            ? "text-slate-900"
+                            : "text-slate-500 hover:text-slate-800"
+                        }`}
+                      >
+                        {header.label}
+                        <SortIcon
+                          className={`h-3.5 w-3.5 ${
+                            isActive ? "text-blue-600" : "text-slate-400"
+                          }`}
+                        />
+                      </button>
+                    </th>
+                  );
+                })}
+              </tr>
+            </thead>
+
+            <tbody className="divide-y divide-slate-100">
+              {sortedTasks.map((task) => {
+                const typeMeta = TASK_TYPE_META[task.type];
+                const statusMeta = STATUS_META_MAP[task.status];
+                const priorityMeta = PRIORITY_META[task.priority];
+                const TypeIcon = typeMeta.icon;
+                const PriorityIcon = priorityMeta.icon;
 
                 return (
-                  <th key={header.key} className="px-4 py-3">
-                    <button
-                      type="button"
-                      onClick={() => handleSort(header.key)}
-                      className={`inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider transition cursor-pointer ${
-                        isActive
-                          ? "text-slate-900"
-                          : "text-slate-500 hover:text-slate-800"
-                      }`}
-                    >
-                      {header.label}
-                      <SortIcon
-                        className={`h-3.5 w-3.5 ${
-                          isActive ? "text-blue-600" : "text-slate-400"
-                        }`}
-                      />
-                    </button>
-                  </th>
+                  <tr
+                    key={task.id}
+                    onClick={() => onSelectTask(task)}
+                    className="cursor-pointer transition hover:bg-slate-50"
+                  >
+                    <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-slate-600">
+                      {task.issueKey}
+                    </td>
+
+                    <td className="px-4 py-3">
+                      <p className="font-medium text-slate-900">{task.title}</p>
+                      {task.description && (
+                        <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">
+                          {task.description}
+                        </p>
+                      )}
+                    </td>
+
+                    <td className="whitespace-nowrap px-4 py-3">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-semibold ${typeMeta.chipClass}`}
+                      >
+                        <TypeIcon className="h-3.5 w-3.5" />
+                        {typeMeta.label}
+                      </span>
+                    </td>
+
+                    <td className="whitespace-nowrap px-4 py-3">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusMeta.badgeClass}`}
+                      >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${statusMeta.accentClass}`}
+                        />
+                        {statusMeta.label}
+                      </span>
+                    </td>
+
+                    <td className="whitespace-nowrap px-4 py-3">
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold ${priorityMeta.badgeClass}`}
+                      >
+                        <PriorityIcon className="h-3 w-3" />
+                        {priorityMeta.label}
+                      </span>
+                    </td>
+
+                    <td className="whitespace-nowrap px-4 py-3">
+                      {task.assigneeName ? (
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold text-white ${getAvatarColor(
+                              task.assigneeName
+                            )}`}
+                          >
+                            {getInitials(task.assigneeName)}
+                          </span>
+                          <span className="text-xs font-medium text-slate-700">
+                            {task.assigneeName}
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-1.5 text-xs text-slate-400">
+                          <span className="flex h-6 w-6 items-center justify-center rounded-full border border-dashed border-slate-300">
+                            <User className="h-3 w-3" />
+                          </span>
+                          Unassigned
+                        </div>
+                      )}
+                    </td>
+                  </tr>
                 );
               })}
-            </tr>
-          </thead>
-
-          <tbody className="divide-y divide-slate-100">
-            {sortedTasks.map((task) => {
-              const typeMeta = TASK_TYPE_META[task.type];
-              const statusMeta = STATUS_META_MAP[task.status];
-              const priorityMeta = PRIORITY_META[task.priority];
-              const TypeIcon = typeMeta.icon;
-              const PriorityIcon = priorityMeta.icon;
-
-              return (
-                <tr
-                  key={task.id}
-                  onClick={() => onSelectTask(task)}
-                  className="cursor-pointer transition hover:bg-slate-50"
-                >
-                  <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-slate-600">
-                    {task.issueKey}
-                  </td>
-
-                  <td className="px-4 py-3">
-                    <p className="font-medium text-slate-900">{task.title}</p>
-                    {task.description && (
-                      <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">
-                        {task.description}
-                      </p>
-                    )}
-                  </td>
-
-                  <td className="whitespace-nowrap px-4 py-3">
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-semibold ${typeMeta.chipClass}`}
-                    >
-                      <TypeIcon className="h-3.5 w-3.5" />
-                      {typeMeta.label}
-                    </span>
-                  </td>
-
-                  <td className="whitespace-nowrap px-4 py-3">
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusMeta.badgeClass}`}
-                    >
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${statusMeta.accentClass}`}
-                      />
-                      {statusMeta.label}
-                    </span>
-                  </td>
-
-                  <td className="whitespace-nowrap px-4 py-3">
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold ${priorityMeta.badgeClass}`}
-                    >
-                      <PriorityIcon className="h-3 w-3" />
-                      {priorityMeta.label}
-                    </span>
-                  </td>
-
-                  <td className="whitespace-nowrap px-4 py-3">
-                    {task.assigneeName ? (
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold text-white ${getAvatarColor(
-                            task.assigneeName
-                          )}`}
-                        >
-                          {getInitials(task.assigneeName)}
-                        </span>
-                        <span className="text-xs font-medium text-slate-700">
-                          {task.assigneeName}
-                        </span>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-1.5 text-xs text-slate-400">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full border border-dashed border-slate-300">
-                          <User className="h-3 w-3" />
-                        </span>
-                        Unassigned
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

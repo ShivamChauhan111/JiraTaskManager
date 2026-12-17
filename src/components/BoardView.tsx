@@ -165,7 +165,7 @@ export default function BoardView({
               }
             }}
             onDrop={(e) => handleDrop(e, column.id)}
-            className={`flex min-h-[520px] flex-col rounded-xl border p-3 transition-colors duration-150 ${
+            className={`flex min-h-[120px] flex-col rounded-xl border p-3 transition-colors duration-150 md:min-h-[420px] xl:min-h-[520px] ${
               isColumnTargeted
                 ? "border-blue-400 bg-blue-50/60 ring-2 ring-blue-400/30"
                 : "border-slate-200/90 bg-slate-100/80"
@@ -255,7 +255,7 @@ export default function BoardView({
                             </span>
                           </div>
 
-                          <GripVertical className="h-3.5 w-3.5 text-slate-300 opacity-0 transition group-hover:opacity-100" />
+                          <GripVertical className="hidden h-3.5 w-3.5 text-slate-300 opacity-0 transition group-hover:opacity-100 sm:block" />
                         </div>
 
                         <h3 className="text-[13.5px] font-medium leading-snug text-slate-900">
