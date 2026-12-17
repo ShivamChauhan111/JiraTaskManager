@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { FolderKanban, Layers, LogOut, Plus, X } from "lucide-react";
 import {
   getAvatarColor,
@@ -34,7 +33,6 @@ export default function Sidebar({
   mobileOpen,
   onCloseMobile,
 }: SidebarProps) {
-  const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
 
   async function handleLogout() {
@@ -42,9 +40,8 @@ export default function Sidebar({
     setLoggingOut(true);
     try {
       await fetch("/api/auth/logout", { method: "POST" });
-      router.push("/login");
-      router.refresh();
-    } finally {
+      window.location.replace("/login");
+    } catch {
       setLoggingOut(false);
     }
   }

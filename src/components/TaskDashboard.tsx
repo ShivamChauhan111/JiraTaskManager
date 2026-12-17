@@ -5,6 +5,7 @@ import {
   AlertCircle,
   LayoutGrid,
   List,
+  LogOut,
   Menu,
   Plus,
   Search,
@@ -103,6 +104,18 @@ export default function TaskDashboard({
   );
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  async function handleMobileLogout() {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      window.location.replace("/login");
+    } catch {
+      setLoggingOut(false);
+    }
+  }
 
   const activeProject = useMemo(
     () =>
@@ -363,15 +376,29 @@ export default function TaskDashboard({
                 )}
               </div>
 
-              <button
-                type="button"
-                disabled={!activeProject}
-                onClick={() => setCreateTaskStatus("TODO")}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-blue-700 disabled:opacity-50 sm:gap-2 sm:px-4 sm:py-2 sm:text-sm cursor-pointer whitespace-nowrap"
-              >
-                <Plus className="h-4 w-4" />
-                <span>Create Task</span>
-              </button>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  disabled={!activeProject}
+                  onClick={() => setCreateTaskStatus("TODO")}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-blue-700 disabled:opacity-50 sm:gap-2 sm:px-4 sm:py-2 sm:text-sm cursor-pointer whitespace-nowrap"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>Create Task</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={loggingOut}
+                  onClick={() => void handleMobileLogout()}
+                  title={`Logout (${currentUser.name})`}
+                  aria-label="Logout"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50 lg:hidden cursor-pointer"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Logout</span>
+                </button>
+              </div>
             </div>
 
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">

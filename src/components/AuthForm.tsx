@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowRight,
@@ -22,7 +21,6 @@ export default function AuthForm({
 }: {
   initialMode?: AuthMode;
 }) {
-  const router = useRouter();
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -35,6 +33,7 @@ export default function AuthForm({
 
   function switchMode(nextMode: AuthMode) {
     setMode(nextMode);
+    setSubmitting(false);
     setError(null);
   }
 
@@ -67,8 +66,7 @@ export default function AuthForm({
         throw new Error(detailMsg || data.error || "Authentication failed.");
       }
 
-      router.push("/");
-      router.refresh();
+      window.location.replace("/");
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Authentication failed."
@@ -78,7 +76,7 @@ export default function AuthForm({
   }
 
   return (
-    <div className="flex min-h-dvh bg-slate-950">
+    <div className="flex min-h-dvh bg-slate-50 lg:bg-slate-950">
       <div className="hidden w-1/2 flex-col justify-between border-r border-slate-800/80 bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950/60 p-12 text-slate-100 lg:flex">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-600/20">
@@ -262,7 +260,6 @@ export default function AuthForm({
                 Already have an account?{" "}
                 <Link
                   href="/login"
-                  onClick={() => switchMode("login")}
                   className="font-semibold text-blue-600 hover:text-blue-700"
                 >
                   Sign in
@@ -273,7 +270,6 @@ export default function AuthForm({
                 New to Acme Workspace?{" "}
                 <Link
                   href="/register"
-                  onClick={() => switchMode("register")}
                   className="font-semibold text-blue-600 hover:text-blue-700"
                 >
                   Create an account
